@@ -879,4 +879,98 @@ render();
 const hc=!!S.mods.length;
 api('init').then(r=>{const ch=JSON.stringify(r.mods)!==JSON.stringify(S.mods);S.mods=r.mods;S.pub=r.pub;S.ofc=r.ofc;cache();(S.v==='home'||!hc||ch)?render():hd();if(S.dv){trkStart();trkPoll()}}).catch(er);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.dv&&S.ofc)trkPoll()});
-</script></body></html>
+</script>
+
+<!-- ===== EDITOR MoM GAYA WORD: tempel seluruh isi file ini tepat SEBELUM </body> di index.html ===== -->
+<style>
+.sh.ed{max-width:none;width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden;animation:none}
+.edh{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--ln)}
+.edh>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb{display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px;background:var(--th);border-bottom:1px solid var(--ln)}
+body .rb button,body .rb select{width:auto;height:34px;min-width:34px;padding:0 8px;border:1px solid var(--ln);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font-size:14px!important}
+body .rb button.on{background:var(--g);color:#fff}
+.eds{flex:1;overflow:auto;padding:16px;background:var(--bar)}
+.ppr{width:210mm;max-width:100%;margin:0 auto 16px;background:#fff;color:#000;padding:12mm 14mm;box-shadow:var(--sh2)}
+.ppr h4{margin:18px 0 6px;font-size:15px;border-bottom:2px solid #0B7A33;padding-bottom:3px}
+.ppr .doct{min-height:110mm;outline:0;border:1px dashed #bbb;border-radius:4px;padding:8px;cursor:text}
+.ppr .doct:focus{border-color:#12594A}
+.ppr .fg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.ppr label{color:#444}
+body .ppr input,body .ppr textarea{background:#fff;color:#000;border-color:#ccc}
+.doct{font-family:Arial,Helvetica,sans-serif;font-size:12pt;line-height:1.5;overflow-wrap:anywhere}
+.doct p,.doct div{margin:0 0 6px}.doct ul,.doct ol{margin:0 0 6px;padding-left:28px}
+.doct h2{font-size:16pt;margin:8px 0;text-transform:none;letter-spacing:0;color:inherit}.doct h3{font-size:14pt;margin:8px 0}
+.doct blockquote{margin:0 0 0 32px}
+.doct table{display:table;width:100%;table-layout:fixed;border-collapse:collapse;margin:6px 0}
+.doct tbody{display:table-row-group}
+.doct tr{display:table-row;background:none;border:0;padding:0;margin:0}
+.doct td,.doct th{display:table-cell;border:1px solid #888;padding:4px 6px;text-align:left;background:transparent!important}
+.doct td::before{content:none}
+@media(max-width:640px){.eds{padding:6px}.ppr{padding:12px}.ppr .fg{grid-template-columns:1fr}.rb{flex-wrap:nowrap;overflow-x:auto}.rb>*{flex:none}.ppr .doct{min-height:50vh}}
+@media print{.doct td,.doct th{border-color:#000}.doct tr,.doct li{break-inside:avoid}#prt h4{break-after:avoid}#prt .sg{break-inside:avoid}}
+</style>
+<script>
+const OKT=/^(P|DIV|BR|B|STRONG|I|EM|U|S|STRIKE|UL|OL|LI|H2|H3|BLOCKQUOTE|FONT|SPAN|TABLE|THEAD|TBODY|TR|TD|TH|SUB|SUP)$/;
+const OKS=['text-align','margin-left','font-size','font-family','font-weight','font-style','text-decoration'];
+// Bersihkan HTML (hasil ketik / tempel dari Word) agar aman dan rapi
+function clean(h){const d=new DOMParser().parseFromString(String(h||''),'text/html');
+ const walk=n=>[...n.childNodes].map(c=>{if(c.nodeType===3)return esc(c.nodeValue);
+  if(c.nodeType!==1||/^(SCRIPT|STYLE|TITLE|META)$/.test(c.tagName))return'';
+  const t=c.tagName,x=walk(c);if(!OKT.test(t))return x;
+  const st=OKS.map(k=>{const v=c.style.getPropertyValue(k);return v?k+':'+v:''}).filter(Boolean).join(';');
+  let a=st?' style="'+esc(st)+'"':'';
+  ['face','size','colspan','rowspan','align'].forEach(k=>{if(c.hasAttribute(k))a+=' '+k+'="'+esc(c.getAttribute(k))+'"'});
+  const g=t.toLowerCase();return t==='BR'?'<br>':'<'+g+a+'>'+x+'</'+g+'>'}).join('');
+ return walk(d.body)}
+// Data lama berupa teks biasa: tiap baris menjadi paragraf
+const toH=v=>/<(p|div|br|ul|ol|table|h2|h3|b|i|u|s|font|span|blockquote|strong|em)\b[^>]*>/i.test(v||'')?clean(v):lines(v).map(x=>'<p>'+esc(x)+'</p>').join('');
+const rtH=v=>{const h=toH(v);return h?'<div class="doct">'+h+'</div>':'<div class="lb">-</div>'};
+// Tampilan & cetak MoM memakai format dari editor
+const momSecsLama=momSecs;
+momSecs=(r,l)=>{const map={'Agenda':r.agenda,'Pembahasan':r.pembahasan,'Keputusan / Hasil Rapat':r.keputusan};
+ return momSecsLama(r,l).map(x=>x[0] in map?[x[0],rtH(map[x[0]])]:x)};
+let RG=null,UBAH=false;
+const inDoc=n=>{const e=n&&(n.nodeType===1?n:n.parentElement);return e&&e.closest('.ppr .doct')};
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.rangeCount||!inDoc(s.anchorNode))return;RG=s.getRangeAt(0).cloneRange();
+ document.querySelectorAll('.rb [data-s]').forEach(b=>b.classList.toggle('on',document.queryCommandState(b.dataset.c)))});
+function cmd(c,v){if(!RG||!document.contains(RG.startContainer))return toast('Klik dulu di area tulisan');
+ inDoc(RG.startContainer).focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(RG);
+ if(c==='table'){c='insertHTML';v='<table><tbody>'+('<tr>'+'<td><br></td>'.repeat(3)+'</tr>').repeat(3)+'</tbody></table><p><br></p>'}
+ document.execCommand(c,false,v);UBAH=true}
+function ribbon(){const b=(c,l,t,s)=>'<button type="button" data-c="'+c+'" title="'+t+'"'+(s?' data-s="1"':'')+'>'+l+'</button>',
+ sel=(c,t,o)=>'<select data-c="'+c+'" title="'+t+'"><option value="">'+t+'</option>'+o.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select>';
+ return'<div class="rb">'+b('undo','↶','Urungkan')+b('redo','↷','Ulangi')+
+ sel('formatBlock','Gaya',[['p','Normal'],['h2','Judul'],['h3','Subjudul']])+
+ sel('fontName','Font',['Arial','Times New Roman','Calibri','Georgia','Verdana'].map(x=>[x,x]))+
+ sel('fontSize','Ukuran',[[2,'10'],[3,'12'],[4,'14'],[5,'18'],[6,'24']])+
+ b('bold','<b>B</b>','Tebal',1)+b('italic','<i>I</i>','Miring',1)+b('underline','<u>U</u>','Garis bawah',1)+b('strikeThrough','<s>S</s>','Coret',1)+
+ b('justifyLeft','Kiri','Rata kiri',1)+b('justifyCenter','Tengah','Rata tengah',1)+b('justifyRight','Kanan','Rata kanan',1)+b('justifyFull','Justify','Rata kanan-kiri',1)+
+ b('insertUnorderedList','• List','Bullet',1)+b('insertOrderedList','1. List','Penomoran',1)+b('outdent','⇤','Kurangi indentasi')+b('indent','⇥','Tambah indentasi')+
+ b('table','▦ Tabel','Sisipkan tabel 3×3')+b('removeFormat','Hapus format','Hapus format')+'</div>'}
+moedit=function(){const r=S.cur,ed=(i,l,v)=>'<h4>'+l+'</h4><div class="doct" id="'+i+'" contenteditable="true" role="textbox" aria-multiline="true" aria-label="'+l+'">'+(toH(v)||'<p><br></p>')+'</div>',
+ inp=(i,l,v,h)=>'<div><label>'+l+'</label><input id="'+i+'" value="'+esc(v)+'" placeholder="'+(h||'')+'"></div>';
+ $('#md').innerHTML='<div class="sh ed"><div class="edh"><b>📝 '+esc(r.judul)+'</b><button class="b o" data-a="cl">Tutup</button><button class="b o" id="svp" data-a="momsp">Simpan & cetak</button><button class="b" id="sv" data-a="mosave">Simpan</button></div>'+ribbon()+
+ '<div class="eds"><div class="ppr"><div class="fg">'+inp('mp','Pimpinan rapat',r.pimpinan)+inp('mn2','Notulen',r.notulen)+'</div>'+
+ ed('ma','Agenda',r.agenda)+ed('mb','Pembahasan',r.pembahasan)+ed('mk','Keputusan / Hasil Rapat',r.keputusan)+
+ '<h4>Tindak Lanjut</h4><div id="tlw">'+(lines(r.tindak_lanjut).length?lines(r.tindak_lanjut).map(x=>tlRow(x.split('|').map(y=>y.trim()))).join(''):tlRow())+'</div><button type="button" class="b o s" data-a="tladd">+ Tambah tindak lanjut</button>'+
+ inp('mr','Rapat berikutnya',r.rapat_berikutnya,'Contoh: Sabtu, 09/01/2027 di Masjid ...')+'<label>Catatan lain</label><textarea id="mc" rows="3">'+esc(r.catatan)+'</textarea></div></div></div>';
+ UBAH=false;RG=null;document.execCommand('defaultParagraphSeparator',false,'p');
+ const rb=$('#md .rb');rb.onmousedown=e=>{if(e.target.closest('button'))e.preventDefault()};
+ rb.onclick=e=>{const b=e.target.closest('button');if(b)cmd(b.dataset.c)};
+ rb.onchange=e=>{const t=e.target;if(t.value)cmd(t.dataset.c,t.value);t.value=''};
+ const p=$('#md .ppr');p.oninput=()=>{UBAH=true};
+ p.querySelectorAll('.doct').forEach(d=>{d.onpaste=e=>{e.preventDefault();const c=e.clipboardData,h=c.getData('text/html');
+   document.execCommand('insertHTML',false,h?clean(h):esc(c.getData('text/plain')).replace(/\r?\n/g,'<br>'))};
+  d.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();document.execCommand(e.shiftKey?'outdent':'indent')}}})};
+mosave=function(cetakJuga){const r=S.cur,g=i=>{const e=$('#'+i);return e.textContent.trim()||e.querySelector('table')?clean(e.innerHTML):''};
+ const o=Object.assign({},r,{pimpinan:$('#mp').value,notulen:$('#mn2').value,agenda:g('ma'),pembahasan:g('mb'),keputusan:g('mk'),tindak_lanjut:tlSer(),rapat_berikutnya:$('#mr').value,catatan:$('#mc').value});
+ // batas 1 sel Google Sheets = 50.000 karakter
+ if([o.agenda,o.pembahasan,o.keputusan].some(v=>v.length>49000))return toast('Tulisan terlalu panjang. Persingkat atau hapus format');
+ const bs=[$('#sv'),$('#svp')];bs.forEach(b=>b.disabled=true);
+ api('save',S.tok,'acara',o).then(()=>{Object.assign(r,o);UBAH=false;toast('MoM tersimpan');mom(r.id);if(cetakJuga===true)momp();ld()}).catch(e=>{bs.forEach(b=>b.disabled=false);er(e)})};
+const clLama=cl;
+cl=function(){if(UBAH&&$('#md .ed')&&!confirm('Perubahan belum disimpan. Tutup editor?'))return;UBAH=false;clLama()};
+Object.assign(A,{cl:()=>cl(),moedit:()=>moedit(),mosave:()=>mosave(),momsp:()=>mosave(true)});
+addEventListener('beforeunload',e=>{if(UBAH){e.preventDefault();e.returnValue=''}});
+</script>
+</body></html>
